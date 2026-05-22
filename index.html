@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Pra-Lab Hukum Hooke</title>
+    <style>
+        :root {
+            --bg-color: #F7F4EF; /* Soft Beige */
+            --primary-color: #4A5D4E; /* Sage Green */
+            --primary-disabled: #C2CBC4;
+            --text-color: #2D312E;
+            --card-bg: #FFFFFF;
+            --correct-color: #2E7D32;
+            --wrong-color: #C62828;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .meta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background-color: #E5E0D8;
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Form Input */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0DCD5;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background-color: #FAF9F6;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #FFFFFF;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn:disabled {
+            background-color: var(--primary-disabled);
+            cursor: not-allowed;
+            color: #FAF9F6;
+        }
+
+        .btn-center-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-nav {
+            max-width: 220px;
+        }
+
+        /* Layout Pertanyaan */
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: justify;
+        }
+
+        .question-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 20px auto;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-option {
+            background-color: #FAF9F6;
+            color: var(--text-color);
+            border: 2px solid #E0DCD5;
+            text-align: left;
+            padding: 14px;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background-color: #F0EDE6;
+            border-color: var(--primary-color);
+        }
+
+        /* Kelas Feedback */
+        .btn-option.correct {
+            background-color: #E8F5E9 !important;
+            border-color: var(--correct-color) !important;
+            color: var(--correct-color) !important;
+            font-weight: 700;
+        }
+
+        .btn-option.wrong {
+            background-color: #FFEBEE !important;
+            border-color: var(--wrong-color) !important;
+            color: var(--wrong-color) !important;
+            font-weight: 700;
+        }
+
+        .feedback-box {
+            margin-top: 25px;
+            padding: 18px;
+            border-left: 4px solid var(--primary-color);
+            background-color: #FAF9F6;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .feedback-system {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feedback-gemini {
+            margin-top: 12px;
+            font-style: italic;
+            border-top: 1px dashed #E0DCD5;
+            padding-top: 12px;
+            color: #3D423F;
+        }
+
+        .loading-ai {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #E0DCD5;
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Layout Hasil Akhir */
+        .result-score {
+            font-size: 52px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        .result-status {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .status-lulus { color: var(--correct-color); }
+        .status-gagal { color: var(--wrong-color); }
+
+        .analysis-box {
+            background-color: #FAF9F6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #E0DCD5;
+        }
+
+        .analysis-box h3 {
+            text-align: left;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .analysis-list {
+            list-style-position: inside;
+            margin-left: 5px;
+        }
+
+        .analysis-list li {
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-view">
+        <h1>Kuis Pra-Lab Hukum Hooke</h1>
+        <p style="text-align: center; margin-bottom: 25px; color: #555;">Silakan isi identitas Anda dengan benar untuk membuka lembar kerja kuis.</p>
+        
+        <div class="form-group">
+            <label for="student-name">Nama Mahasiswa</label>
+            <input type="text" id="student-name" placeholder="Masukkan nama lengkap Anda">
+        </div>
+        
+        <div class="form-group">
+            <label for="student-nim">NIM</label>
+            <input type="text" id="student-nim" placeholder="Masukkan NIM Anda">
+        </div>
+        
+        <button id="btn-start" class="btn" disabled>Mulai Kuis</button>
+    </div>
+
+    <div id="quiz-view" class="hidden">
+        <div class="meta-header">
+            <span id="question-counter">Soal 1 dari 5</span>
+            <span id="timer-display">Waktu: 60s</span>
+        </div>
+        
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="quiz-body">
+            </div>
+
+        <div class="btn-center-container">
+            <button id="btn-next" class="btn btn-nav hidden" disabled>Soal Berikutnya</button>
+        </div>
+    </div>
+
+    <div id="result-view" class="hidden">
+        <h2>Hasil Analisis Kuis</h2>
+        <div class="result-score" id="final-score">0/100</div>
+        <div class="result-status" id="final-status">STATUS</div>
+
+        <div class="analysis-box">
+            <h3><span style="color: var(--correct-color)">✔</span> Materi yang Dipertahankan (Dikuasai):</h3>
+            <ul id="mastered-list" class="analysis-list"></ul>
+        </div>
+
+        <div class="analysis-box">
+            <h3><span style="color: var(--wrong-color)">❌</span> Materi yang Harus Ditingkatkan (Salah):</h3>
+            <ul id="review-list" class="analysis-list"></ul>
+        </div>
+
+        <div class="action-buttons">
+            <button id="btn-download" class="btn" style="background-color: #333333;">Download Rekap (CSV)</button>
+            <button id="btn-remedial" class="btn hidden" style="background-color: var(--wrong-color);">Mulai Ulang Tes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // MASUKKAN URL GOOGLE APPS SCRIPT WEB APP ANDA DI SINI
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyo281sfMW3SgcqIfy_yOI5_6_catCUDsOUm0mc54Fa4bTDNYaW-XKIuPWJT8pYMI3-/exec";
+
+    // Bank Soal Asli Hukum Hooke
+    const databaseSoal = [
+        {
+            no: 1,
+            materi: "Hukum Hooke (Analisis hubungan gaya dan pertambahan panjang)",
+            soal: "Seorang siswa melakukan percobaan dengan menambahkan beban secara bertahap pada sebuah pegas. Ketika massa beban ditambah dari 50 gram menjadi 100 gram, pertambahan panjang pegas berubah dari 2 cm menjadi 4 cm. Berdasarkan data tersebut, siswa menyimpulkan bahwa pegas masih bekerja sesuai hukum Hooke.",
+            pilihan: ["BENAR", "SALAH"],
+            jawabanBenar: "BENAR",
+            feedback: "Dalam batas elastis, menunjukkan bahwa gaya berbanding lurus dengan pertambahan panjang. Ketika gaya menjadi dua kali lipat, pertambahan panjang juga menjadi dua kali lipat sehingga data masih memenuhi hukum hooke."
+        },
+        {
+            no: 2,
+            materi: "Hukum Hooke (Analisis grafik elastisitas pegas)",
+            soal: "Sebuah grafik hubungan gaya terhadap pertambahan panjang pegas menunjukkan garis lurus pada awal pengukuran, tetapi mulai melengkung setelah beban tertentu ditambahkan. Seorang siswa menyatakan bahwa seluruh data pada grafik tetap memenuhi hukum Hooke karena pertambahan panjang masih terus bertambah saat gaya diperbesar.",
+            pilihan: ["BENAR", "SALAH"],
+            jawabanBenar: "SALAH",
+            feedback: "Hukum hooke hanya berlaku pada daerah elastis yang ditunjukkan oleh hubungan linear antara gaya dan pertambahan panjang. Ketika grafik mulai melengkung, pegas sudah tidak lagi sepenuhnya mengikuti hubungan linear.",
+            imageUrl: "https://i.ibb.co/6wXpYvN/grafik-hooke.png"
+        },
+        {
+            no: 3,
+            materi: "Hukum Hooke (Analisis susunan pegas)",
+            soal: "Dua pegas identik disusun secara paralel dan diberi beban tertentu. Seorang siswa menyimpulkan bahwa susunan paralel menghasilkan pertambahan panjang lebih kecil dibandingkan satu pegas tunggal karena konstanta pegas efektif menjadi lebih besar.",
+            pilihan: ["BENAR", "SALAH"],
+            jawabanBenar: "BENAR",
+            feedback: "Pada susunan paralel, konstanta pegas efektif bertambah sehingga sistem menjadi lebih kaku dan pertambahan panjang menjadi lebih kecil dibandingkan pegas tunggal dengan beban yang sama."
+        },
+        {
+            no: 4,
+            materi: "Hukum Hooke (Evaluasi kondisi batas elastis)",
+            soal: "Sebuah pegas ditarik dengan gaya besar hingga panjangnya tidak kembali seperti semula setelah beban dilepas. Siswa menyimpulkan bahwa selama pegas masih dapat memanjang, hukum Hooke tetap berlaku.",
+            pilihan: ["BENAR", "SALAH"],
+            jawabanBenar: "SALAH",
+            feedback: "Jika pegas tidak kembali ke panjang awal, berarti pegas telah melewati batas elastis dan mengalami deformasi permanen. Pada kondisi ini hukum Hooke tidak lagi berlaku."
+        },
+        {
+            no: 5,
+            materi: "Hukum Hooke (Penerapan konsep dalam kehidupan sehari-hari)",
+            soal: "Sebuah kendaraan menggunakan sistem suspensi pegas yang terlalu kaku. Seorang siswa menyatakan bahwa suspensi tersebut akan menghasilkan pertambahan panjang lebih kecil ketika menerima beban sehingga kendaraan terasa lebih keras saat melewati jalan tidak rata.",
+            pilihan: ["BENAR", "SALAH"],
+            jawabanBenar: "BENAR",
+            feedback: "Pegas dengan konstanta besar lebih sulit mengalami pertambahan panjang sehingga getaran dari jalan lebih sedikit diredam dan kendaraan terasa lebih keras."
+        }
+    ];
+
+    // State Aplikasi
+    let listSoalAktif = [];
+    let currentIdx = 0;
+    let rekapJawabanSiswa = [];
+    let studentName = "";
+    let studentNim = "";
+    let timerInterval = null;
+    let timeRemaining = 60;
+
+    // DOM Elements
+    const loginView = document.getElementById('login-view');
+    const quizView = document.getElementById('quiz-view');
+    const resultView = document.getElementById('result-view');
+    const inputName = document.getElementById('student-name');
+    const inputNim = document.getElementById('student-nim');
+    const btnStart = document.getElementById('btn-start');
+    const btnNext = document.getElementById('btn-next');
+    const btnDownload = document.getElementById('btn-download');
+    const btnRemedial = document.getElementById('btn-remedial');
+
+    // --- 1. LOGIKA HALAMAN LOGIN & PEMANTAU MASUKAN (REAL-TIME) ---
+    function evaluateLoginInputs() {
+        const nameVal = inputName.value.trim();
+        const nimVal = inputNim.value.trim();
+        
+        if (nameVal !== "" && nimVal !== "") {
+            btnStart.disabled = false;
+            btnStart.style.backgroundColor = "var(--primary-color)";
+        } else {
+            btnStart.disabled = true;
+            btnStart.style.backgroundColor = "var(--primary-disabled)";
+        }
+    }
+
+    inputName.addEventListener('input', evaluateLoginInputs);
+    inputNim.addEventListener('input', evaluateLoginInputs);
+
+    btnStart.addEventListener('click', () => {
+        studentName = inputName.value.trim();
+        studentNim = inputNim.value.trim();
+        startQuizSession();
+    });
+
+    // --- 2. FITUR PENGACAKAN (RANDOMIZATION) ---
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuizSession() {
+        // Menduplikasi database soal lalu mengacak urutannya
+        listSoalAktif = JSON.parse(JSON.stringify(databaseSoal));
+        shuffle(listSoalAktif);
+        
+        // Mengacak urutan pilihan jawaban di setiap nomor soal
+        listSoalAktif.forEach(item => {
+            shuffle(item.pilihan);
+        });
+
+        currentIdx = 0;
+        rekapJawabanSiswa = [];
+        timeRemaining = 60;
+
+        loginView.classList.add('hidden');
+        resultView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+
+        renderQuestionPage();
+        initiateTimer();
+    }
+
+    // --- 3. COUNTDOWN TIMER & SEKURITAS ANTI-TAB SWITCHING ---
+    function initiateTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-display').innerText = `Waktu: ${timeRemaining}s`;
+        
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            document.getElementById('timer-display').innerText = `Waktu: ${timeRemaining}s`;
+            
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("Waktu pengerjaan habis! Sistem melakukan Auto-Submit secara otomatis.");
+                executeAutoSubmit();
+            }
+        }, 1000);
+    }
+
+    // Sistem pengawas perpindahan tab browser
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !quizView.classList.contains('hidden')) {
+            alert("[PERINGATAN KELAKUAN KUIS] Anda terdeteksi meninggalkan halaman kuis atau berpindah tab browser! Aktivitas ini terekam oleh sistem pengawasan.");
+        }
+    });
+
+    // --- 4. MEKANISME RENDER SOAL & DETEKSI MULTIMEDIA ---
+    function renderQuestionPage() {
+        btnNext.classList.add('hidden');
+        btnNext.disabled = true;
+        
+        const currentData = listSoalAktif[currentIdx];
+        
+        // Update Metadata Header & Progress Bar Visual
+        document.getElementById('question-counter').innerText = `Soal ${currentIdx + 1} dari ${listSoalAktif.length}`;
+        const pct = (currentIdx / listSoalAktif.length) * 100;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+
+        const quizBody = document.getElementById('quiz-body');
+        quizBody.innerHTML = `
+            <div class="question-text">${currentData.soal}</div>
+            <div id="media-container"></div>
+            <div class="options-container" id="options-wrapper"></div>
+            <div id="feedback-wrapper"></div>
+        `;
+
+        // Deteksi Khusus Properti Gambar (Soal Nomor 2)
+        if (currentData.imageUrl) {
+            const imgElement = document.createElement('img');
+            imgElement.src = currentData.imageUrl;
+            imgElement.className = "question-image";
+            imgElement.alt = "Visualisasi Pendukung Grafik Hukum Hooke";
+            document.getElementById('media-container').appendChild(imgElement);
+        }
+
+        // Render Opsi Jawaban Berbentuk Button
+        const optionsWrapper = document.getElementById('options-wrapper');
+        currentData.pilihan.forEach(optionText => {
+            const btnOpt = document.createElement('button');
+            btnOpt.className = "btn btn-option";
+            btnOpt.innerText = optionText;
+            btnOpt.addEventListener('click', () => processSelectedAnswer(btnOpt, optionText));
+            optionsWrapper.appendChild(btnOpt);
+        });
+    }
+
+    // --- 5. SYSTEM FEEDBACK & INTEGRASI REKURSIVITAS GEMINI API ---
+    function processSelectedAnswer(targetButton, selectedText) {
+        const currentData = listSoalAktif[currentIdx];
+        const allOptionButtons = document.getElementById('options-wrapper').querySelectorAll('.btn-option');
+
+        // Mengunci seluruh tombol agar jawaban tidak dimanipulasi kembali
+        allOptionButtons.forEach(b => b.disabled = true);
+
+        const isCorrect = (selectedText === currentData.jawabanBenar);
+        rekapJawabanSiswa.push({
+            no: currentData.no,
+            materi: currentData.materi,
+            soal: currentData.soal,
+            jawabanSiswa: selectedText,
+            jawabanBenar: currentData.jawabanBenar,
+            isCorrect: isCorrect
+        });
+
+        // Mutasi Warna Tombol Visual Kontekstual (Hijau jika Benar, Merah jika Salah)
+        if (isCorrect) {
+            targetButton.classList.add('correct');
+        } else {
+            targetButton.classList.add('wrong');
+            // Menyorot otomatis tombol jawaban yang benar jika siswa menjawab salah
+            allOptionButtons.forEach(b => {
+                if (b.innerText === currentData.jawabanBenar) {
+                    b.classList.add('correct');
+                }
+            });
+        }
+
+        // Tampilkan Box Feedback Sistem Dasar & Animasi Memuat Gemini AI
+        const fbWrapper = document.getElementById('feedback-wrapper');
+        fbWrapper.innerHTML = `
+            <div class="feedback-box">
+                <div class="feedback-system"><strong>Feedback Kunci Jawaban:</strong> ${currentData.feedback}</div>
+                <div class="loading-ai" id="ai-loading-status">
+                    <div class="spinner"></div>
+                    <span>Memuat Analisis Gemini AI...</span>
+                </div>
+                <div class="feedback-gemini hidden" id="ai-content-box"></div>
+            </div>
+        `;
+
+        // Pengkondisian Tombol Navigasi Utama
+        if (currentIdx === listSoalAktif.length - 1) {
+            btnNext.innerText = "Submit Jawaban";
+        } else {
+            btnNext.innerText = "Soal Berikutnya";
+        }
+        btnNext.classList.remove('hidden');
+        btnNext.disabled = false;
+
+        // Kirim permintaan asinkronus ke gateway Google Apps Script untuk analisis AI
+        requestAiFeedback(currentData.soal, selectedText, currentData.jawabanBenar);
+    }
+
+    function requestAiFeedback(soalText, jawabanUser, kunciJawaban) {
+        const payload = {
+            action: "getFeedbackAI",
+            soal: soalText,
+            jawabanUser: jawabanUser,
+            kunci: kunciJawaban
+        };
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "text/plain" }, // Menggunakan plain text untuk menghindari restriksi ketat preflight CORS pada beberapa server
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(data => {
+            const loadingIndicator = document.getElementById('ai-loading-status');
+            const aiContentBox = document.getElementById('ai-content-box');
+            
+            if (loadingIndicator) loadingIndicator.classList.add('hidden');
+            if (aiContentBox && data.feedbackAI) {
+                aiContentBox.innerHTML = `<strong>Analisis Dinamis Gemini AI:</strong> ${data.feedbackAI}`;
+                aiContentBox.classList.remove('hidden');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            const loadingIndicator = document.getElementById('ai-loading-status');
+            if (loadingIndicator) {
+                loadingIndicator.innerHTML = `<span style="color:var(--wrong-color)">Gagal terhubung dengan layanan cloud Gemini AI.</span>`;
+            }
+        });
+    }
+
+    btnNext.addEventListener('click', () => {
+        if (currentIdx < listSoalAktif.length - 1) {
+            currentIdx++;
+            renderQuestionPage();
+        } else {
+            clearInterval(timerInterval);
+            processFinalSubmission();
+        }
+    });
+
+    // --- 6. AUTO-SUBMIT & INTEGRASI SPREADSHEET ---
+    function executeAutoSubmit() {
+        while (rekapJawabanSiswa.length < listSoalAktif.length) {
+            const currentData = listSoalAktif[rekapJawabanSiswa.length];
+            rekapJawabanSiswa.push({
+                no: currentData.no,
+                materi: currentData.materi,
+                soal: currentData.soal,
+                jawabanSiswa: "TIDAK MENJAWAB (WAKTU HABIS)",
+                jawabanBenar: currentData.jawabanBenar,
+                isCorrect: false
+            });
+        }
+        processFinalSubmission();
+    }
+
+    function processFinalSubmission() {
+        quizView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+
+        const totalBenar = rekapJawabanSiswa.filter(item => item.isCorrect).length;
+        const totalSalah = listSoalAktif.length - totalBenar;
+        const skorAkhir = (totalBenar / listSoalAktif.length) * 100;
+        const statusKelulusan = skorAkhir >= 75 ? "LULUS" : "TIDAK LULUS";
+
+        // Tampilkan Hasil Evaluasi ke UI
+        document.getElementById('final-score').innerText = `${skorAkhir}/100`;
+        const statusElement = document.getElementById('final-status');
+        statusElement.innerText = `STATUS: ${statusKelulusan}`;
+
+        if (statusKelulusan === "LULUS") {
+            statusElement.className = "result-status status-lulus";
+            btnRemedial.classList.add('hidden');
+        } else {
+            statusElement.className = "result-status status-gagal";
+            btnRemedial.classList.remove('hidden');
+        }
+
+        // Render Analisis Personal Berdasarkan Kriteria Penguasaan Materi Soal
+        const masteredList = document.getElementById('mastered-list');
+        const reviewList = document.getElementById('review-list');
+        masteredList.innerHTML = "";
+        reviewList.innerHTML = "";
+
+        rekapJawabanSiswa.forEach(item => {
+            const li = document.createElement('li');
+            li.innerText = item.materi;
+            if (item.isCorrect) {
+                masteredList.appendChild(li);
+            } else {
+                reviewList.appendChild(li);
+            }
+        });
+
+        if (masteredList.children.length === 0) masteredList.innerHTML = "<li>Belum ada materi yang sepenuhnya berhasil dikuasai.</li>";
+        if (reviewList.children.length === 0) reviewList.innerHTML = "<li>Luar biasa! Seluruh pokok bahasan materi telah Anda kuasai dengan sempurna.</li>";
+
+        // Pengiriman Data Otomatis ke Google Sheets via POST Request
+        const payloadData = {
+            action: "saveDataKuis",
+            nama: studentName,
+            nim: studentNim,
+            skor: skorAkhir,
+            status: statusKelulusan,
+            benar: totalBenar,
+            salah: totalSalah
+        };
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(payloadData)
+        })
+        .then(res => res.json())
+        .then(resData => console.log("Cloud Database Updated:", resData))
+        .catch(error => console.error("Cloud Database Sync Failure:", error));
+    }
+
+    // --- 7. EXPORT DATA REKAP KE CSV ---
+    btnDownload.addEventListener('click', () => {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "No,Materi,Jawaban Siswa,Kunci Jawaban,Status Evaluasi\n";
+        
+        rekapJawabanSiswa.forEach((item, index) => {
+            const cleanMateri = item.materi.replace(/,/g, ";");
+            const statusStr = item.isCorrect ? "BENAR" : "SALAH";
+            csvContent += `${index + 1},${cleanMateri},${item.jawabanSiswa},${item.jawabanBenar},${statusStr}\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const downloadAnchor = document.createElement("a");
+        downloadAnchor.setAttribute("href", encodedUri);
+        downloadAnchor.setAttribute("download", `Hasil_Kuis_Hooke_${studentNim}.csv`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        document.body.removeChild(downloadAnchor);
+    });
+
+    // --- 8. REMEDIAL FLUIDITY LOGIC ---
+    btnRemedial.addEventListener('click', () => {
+        inputName.value = "";
+        inputNim.value = "";
+        btnStart.disabled = true;
+        btnStart.style.backgroundColor = "var(--primary-disabled)";
+
+        resultView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+    });
+</script>
+</body>
+</html>
